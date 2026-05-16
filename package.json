@@ -1,0 +1,36 @@
+{
+  "name": "enem-ai-study",
+  "version": "1.0.0",
+  "description": "Seu assistente de estudos com IA para o ENEM",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 8000 -c-1",
+    "dev": "http-server -p 8000 -c-1 -o",
+    "serve": "python -m http.server 8000",
+    "build": "echo 'Static files only - no build step needed'",
+    "deploy": "echo 'Deploy to Vercel, Netlify, or GitHub Pages'",
+    "test": "echo 'Add tests here'"
+  },
+  "keywords": [
+    "enem",
+    "estudo",
+    "inteligência artificial",
+    "openrouter",
+    "pwa",
+    "mobile",
+    "educação"
+  ],
+  "author": "Kayky Santos",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kayky-Santos-17/enem_teste.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Kayky-Santos-17/enem_teste/issues"
+  },
+  "homepage": "https://github.com/Kayky-Santos-17/enem_teste#readme"
+}

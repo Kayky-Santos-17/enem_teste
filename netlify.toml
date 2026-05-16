@@ -1,0 +1,17 @@
+[build]
+  command = "echo 'Static build complete'"
+  publish = "."
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  OPENROUTER_API_KEY = ""
+
+[dev]
+  port = 8000
+  publish = "."
+  command = "http-server -p 8000"
+  framework = "static"

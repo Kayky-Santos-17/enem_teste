@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ENEM AI Study - Seu assistente de estudos com IA para o ENEM">
+    <meta name="theme-color" content="#3b82f6">
+    
+    <title>ENEM AI Study</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Manifest para PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%233b82f6' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dy='.3em'>📚</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%233b82f6' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dy='.3em'>📚</text></svg>">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        
+        .bottom-nav {
+            background: white;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .nav-item.active {
+            color: #3b82f6;
+            border-top: 3px solid #3b82f6;
+        }
+        
+        #main-content {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Scroll bar customizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- App Container -->
+    <div class="max-w-md mx-auto bg-white min-h-screen flex flex-col">
+        <!-- Top Bar -->
+        <header class="bg-white border-b sticky top-0 z-10 flex items-center justify-between p-4">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">📚</span>
+                <h1 class="font-bold text-lg">ENEM AI Study</h1>
+            </div>
+            <button id="config-btn" class="text-2xl hover:bg-gray-100 w-10 h-10 flex items-center justify-center rounded-lg">
+                ⚙️
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main-content" class="flex-1 overflow-y-auto p-4">
+            <!-- Conteúdo carregado dinamicamente -->
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto flex justify-around border-t">
+            <button class="nav-item flex-1 py-3 text-center text-sm font-medium hover:bg-gray-50 transition active" data-nav="home">
+                🏠 Home
+            </button>
+            <button class="nav-item flex-1 py-3 text-center text-sm font-medium hover:bg-gray-50 transition" data-nav="chat">
+                💬 Chat
+            </button>
+            <button class="nav-item flex-1 py-3 text-center text-sm font-medium hover:bg-gray-50 transition" data-nav="questoes">
+                📝 Questões
+            </button>
+            <button class="nav-item flex-1 py-3 text-center text-sm font-medium hover:bg-gray-50 transition" data-nav="plano">
+                📚 Plano
+            </button>
+            <button class="nav-item flex-1 py-3 text-center text-sm font-medium hover:bg-gray-50 transition" data-nav="resumo">
+                ✏️ Resumo
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal de Configuração -->
+    <div id="config-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-end z-50">
+        <div class="bg-white w-full max-w-md rounded-t-lg p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">⚙️ Configurações</h2>
+                <button id="close-config-btn" class="text-2xl">✕</button>
+            </div>
+
+            <div class="space-y-4 max-h-96 overflow-y-auto">
+                <!-- API Key -->
+                <div>
+                    <label class="block font-semibold mb-2">🔑 Chave OpenRouter API:</label>
+                    <input 
+                        type="password" 
+                        id="api-key-input" 
+                        placeholder="sk-or-..."
+                        class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                    />
+                    <p class="text-xs text-gray-500 mt-1">
+                        Obtenha sua chave em <a href="https://openrouter.ai" target="_blank" class="text-blue-500 underline">openrouter.ai</a>
+                    </p>
+                </div>
+
+                <div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="show-api-key" class="w-4 h-4">
+                        <span class="text-sm">Mostrar chave</span>
+                    </label>
+                </div>
+
+                <!-- Modelo -->
+                <div>
+                    <label class="block font-semibold mb-2">🤖 Modelo IA:</label>
+                    <select id="model-select" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                        <option value="openai/gpt-4-turbo-preview">GPT-4 Turbo (Recomendado)</option>
+                        <option value="openai/gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                        <option value="anthropic/claude-opus">Claude Opus</option>
+                        <option value="google/gemini-2.5-pro">Gemini 2.5 Pro</option>
+                        <option value="openrouter/free">openrouter/free</option>
+                    </select>
+                </div>
+
+                <!-- Sobre -->
+                <div class="border-t pt-4">
+                    <h3 class="font-semibold mb-2">ℹ️ Sobre</h3>
+                    <div class="text-sm text-gray-600 space-y-2">
+                        <p><strong>ENEM AI Study v1.0</strong></p>
+                        <p>Seu assistente de estudos com IA para o ENEM</p>
+                        <p class="text-xs">Mobile First • PWA • Offline Support</p>
+                    </div>
+                </div>
+
+                <!-- Storage Info -->
+                <div class="bg-blue-50 p-3 rounded-lg text-sm">
+                    <p class="font-semibold text-blue-900">📊 Dados Locais</p>
+                    <p class="text-blue-700 mt-1" id="storage-info">Carregando...</p>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="space-y-2">
+                    <button id="export-data-btn" class="w-full bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition text-sm">
+                        📥 Exportar Dados
+                    </button>
+                    <button id="clear-storage-btn" class="w-full bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition text-sm">
+                        🗑️ Limpar Tudo
+                    </button>
+                </div>
+            </div>
+
+            <button id="save-config-btn" class="w-full bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition font-semibold">
+                ✓ Salvar Configurações
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/storage.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/chat.js"></script>
+    <script src="/js/questoes.js"></script>
+    <script src="/js/plano.js"></script>
+    <script src="/js/resumo.js"></script>
+    <script src="/js/upload.js"></script>
+    <script src="/js/app.js"></script>
+
+    <script>
+        // Gerenciamento do Modal de Configurações
+        const configBtn = document.getElementById('config-btn');
+        const configModal = document.getElementById('config-modal');
+        const closeConfigBtn = document.getElementById('close-config-btn');
+        const apiKeyInput = document.getElementById('api-key-input');
+        const showApiKeyCheckbox = document.getElementById('show-api-key');
+        const modelSelect = document.getElementById('model-select');
+        const saveConfigBtn = document.getElementById('save-config-btn');
+        const exportDataBtn = document.getElementById('export-data-btn');
+        const clearStorageBtn = document.getElementById('clear-storage-btn');
+        const storageInfo = document.getElementById('storage-info');
+
+        configBtn.addEventListener('click', () => {
+            configModal.classList.remove('hidden');
+            apiKeyInput.value = apiClient.getApiKey() || '';
+            modelSelect.value = apiClient.model;
+            updateStorageInfo();
+        });
+
+        closeConfigBtn.addEventListener('click', () => {
+            configModal.classList.add('hidden');
+        });
+
+        configModal.addEventListener('click', (e) => {
+            if (e.target === configModal) {
+                configModal.classList.add('hidden');
+            }
+        });
+
+        showApiKeyCheckbox.addEventListener('change', () => {
+            apiKeyInput.type = showApiKeyCheckbox.checked ? 'text' : 'password';
+        });
+
+        saveConfigBtn.addEventListener('click', () => {
+            const apiKey = apiKeyInput.value.trim();
+            if (apiKey) {
+                apiClient.setApiKey(apiKey);
+                apiClient.model = modelSelect.value;
+                alert('✓ Configurações salvas com sucesso!');
+                configModal.classList.add('hidden');
+            } else {
+                alert('Por favor, insira sua chave API');
+            }
+        });
+
+        exportDataBtn.addEventListener('click', () => {
+            const data = {
+                chat: Storage.getItems(STORAGE_KEYS.CHAT_HISTORY),
+                questoes: Storage.getItems(STORAGE_KEYS.QUESTIONS_HISTORY),
+                planos: Storage.getItems(STORAGE_KEYS.PLAN_HISTORY),
+                resumos: Storage.getItems(STORAGE_KEYS.SUMMARY_HISTORY),
+                exportedAt: new Date().toISOString()
+            };
+
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `enem-ai-backup-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            alert('✓ Dados exportados com sucesso!');
+        });
+
+        clearStorageBtn.addEventListener('click', () => {
+            if (confirm('⚠️ Isso vai deletar TUDO!\n\nTem certeza?')) {
+                Storage.clearAll(STORAGE_KEYS.CHAT_HISTORY);
+                Storage.clearAll(STORAGE_KEYS.QUESTIONS_HISTORY);
+                Storage.clearAll(STORAGE_KEYS.PLAN_HISTORY);
+                Storage.clearAll(STORAGE_KEYS.SUMMARY_HISTORY);
+                alert('✓ Todos os dados foram deletados!');
+                location.reload();
+            }
+        });
+
+        function updateStorageInfo() {
+            const chatCount = Storage.getItems(STORAGE_KEYS.CHAT_HISTORY).length;
+            const questionsCount = Storage.getItems(STORAGE_KEYS.QUESTIONS_HISTORY).length;
+            const plansCount = Storage.getItems(STORAGE_KEYS.PLAN_HISTORY).length;
+            const summariesCount = Storage.getItems(STORAGE_KEYS.SUMMARY_HISTORY).length;
+
+            storageInfo.textContent = `Chats: ${chatCount} | Questões: ${questionsCount} | Planos: ${plansCount} | Resumos: ${summariesCount}`;
+        }
+
+        // Atualizar navegação
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-nav]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

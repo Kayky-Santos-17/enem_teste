@@ -1,0 +1,11 @@
+{
+  "buildCommand": "echo 'Static build complete'",
+  "outputDirectory": ".",
+  "framework": "static",
+  "public": true,
+  "env": {
+    "OPENROUTER_API_KEY": {
+      "description": "Your OpenRouter API Key"
+    }
+  }
+}
